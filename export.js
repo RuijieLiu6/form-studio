@@ -175,7 +175,7 @@ export function buildRhinoFile(model, rhino, options = {}) {
   const file = new rhino.File3dm();
   file.settings().modelUnitSystem = rhino.UnitSystem.Meters;
   file.settings().modelAbsoluteTolerance = .001;
-  file.applicationName = 'Mountain Studio';
+  file.applicationName = 'Form Studio';
   file.applicationDetails = EXPORT_LIMITS;
   const siteContext = getSiteContext(model.state);
   const baseOrigin = options.origin || siteContext.originRhino || SOURCE_ORIGIN;
@@ -335,7 +335,7 @@ export async function exportRhino(model, options = {}) {
 export async function downloadRhino(model) {
   const blob = await exportRhino(model);
   const preset = String(model.state?.preset || model.state?.name || model.params?.preset || 'tower').replace(/[^a-z0-9_-]/gi, '-');
-  const fileName = `Mountain-Studio-${preset}-${new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-')}.3dm`;
+  const fileName = `Form-Studio-${preset}-${new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-')}.3dm`;
   const url = URL.createObjectURL(blob), link = document.createElement('a');
   link.href = url; link.download = fileName; link.click();
   setTimeout(() => URL.revokeObjectURL(url), 30000);

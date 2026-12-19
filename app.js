@@ -16,7 +16,7 @@ const CURRENT_KEY='vancouver-tall-form-studio-current-v1';
 const OPTIONS_KEY='vancouver-tall-form-studio-options-v1';
 const TRUSS_GUIDES={warren:'Alternating triangular webs. Member forces depend on supports and loading.',pratt:'Vertical posts and mirrored diagonals. Conventional gravity examples often use tension diagonals; forces in this model are not calculated.',howe:'The diagonal direction reverses the Pratt pattern. Conventional gravity examples often use compression diagonals; resistance and buckling need analysis.',vierendeel:'Open rectangular bays with rigid moment-resisting joints. This is a frame; its members carry bending and shear as well as axial force.'};
 const SOCIAL_GUIDES={sky_bridge:'Two towers share a level bridge. Its deck and support reservations meet both towers at real floor elevations.',sky_plaza:'Three towers share elevated meeting space above a common podium. Each tower keeps its own continuous core.',vertical_campus:'Shared spaces at several heights connect a group of towers. Change their levels to study a vertical campus.',sky_outlook:'Two towers share an upper outlook deck. Access, wind comfort and evacuation remain design questions.'};
-let state=clone(PRESETS.babel),saved=[],undoStack=[],redoStack=[],model,viewer,selectedFloor=40,profileAxis='both',viewMode='massing',planTarget='tower',inspection='overview';
+let state=clone(PRESETS.vertical),saved=[],undoStack=[],redoStack=[],model,viewer,selectedFloor=40,profileAxis='both',viewMode='massing',planTarget='tower',inspection='overview';
 let diagramMode='process',diagramResult=null,refocusOnRender=false;
 let workspaceView='model',mapAction='choose',viewConesVisible=true,vancouverMap=null,parcelRequestId=0,parcelAbort=null,parcelLookup={status:'idle',key:'',message:''};
 const parcelCache=new Map();
@@ -130,7 +130,7 @@ function renderSocialControls(){
     const levels=social.levels||[.45,.72],actual=[...new Set((model.social?.connectors||[]).map(c=>c.floorIndex))].sort((a,b)=>a-b);
     $('social-level').value=Math.round(levels[0]*100);$('social-level-output').textContent=actual[0]?'Floor '+actual[0]:Math.round(levels[0]*100)+'% of tower';
     $('social-second-control').hidden=levels.length<2;$('social-second-level').value=Math.round((levels[1]||.72)*100);$('social-second-output').textContent=actual[1]?'Floor '+actual[1]:Math.round((levels[1]||.72)*100)+'% of tower';
-  }else{const key=state.conceptId||Object.keys(PRESETS).find(k=>PRESETS[k].name===state.name)||'babel';if(PRESETS[key])$('preset').value=key;}
+  }else{const key=state.conceptId||Object.keys(PRESETS).find(k=>PRESETS[k].name===state.name)||'vertical';if(PRESETS[key])$('preset').value=key;}
   $('social-metric').hidden=!active;if(active)$('social-metric').textContent=`${model.social?.towers?.length||0} towers · ${format(model.summary.sharedSkyArea||0)} m² shared sky decks`;
 }
 function renderVancouverFeatures(){
@@ -249,7 +249,7 @@ function renderChecks(){
   }
 }
 function renderSaved(){
-  $('saved-options').replaceChildren();if(!saved.length){const p=document.createElement('p');p.className='hint';p.textContent='Save a variation to return to it or compare its form.';$('saved-options').append(p);return;}
+  $('saved-options').replaceChildren();if(!saved.length){const p=document.createElement('p');p.className='hint';p.textContent='None yet. Use Save option at the top to keep this form.';$('saved-options').append(p);return;}
   saved.forEach((option,index)=>{const div=document.createElement('div');div.className='saved-option';const load=document.createElement('button');load.textContent=option.name;load.title='Load this saved option';load.addEventListener('click',()=>{snapshot();state=normalizeState(option.state);customDraft=null;render();notice('Loaded '+option.name+'.');});const remove=document.createElement('button');remove.className='remove-option';remove.textContent='Remove';remove.setAttribute('aria-label','Remove saved option '+option.name);remove.addEventListener('click',()=>{saved.splice(index,1);persist();renderSaved();});div.append(load,remove);$('saved-options').append(div);});
 }
 function render(){

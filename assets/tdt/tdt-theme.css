@@ -1,0 +1,121 @@
+/* Tower Design Toolkit family theme, v1 (19 Dec 2026).
+   The tokens of the Toolkit's design system (tower-design-toolkit: src/index.css, DESIGN_SYSTEM.md 1.0)
+   for the small tools, so each one reads as part of the same family.
+   Use: copy this folder into the tool as assets/tdt/, then
+     <link rel="stylesheet" href="assets/tdt/tdt-theme.css">
+     <script src="assets/tdt/tdt-family.js" data-tool="vista" defer></script>
+   and map the tool's own variables onto the --tdt-* tokens. Do not hard-code a colour that has a role. */
+
+@font-face {
+  font-family: "Inter Variable";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url("inter-latin-wght-normal.woff2") format("woff2-variations");
+}
+
+:root {
+  /* type: Inter Variable throughout; nothing under 12 px */
+  --tdt-font: "Inter Variable", "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --tdt-text-page: 24px;     --tdt-lh-page: 32px;      /* page heading, 600 */
+  --tdt-text-section: 18px;  --tdt-lh-section: 26px;   /* panel or section heading, 600 */
+  --tdt-text-body: 16px;     --tdt-lh-body: 24px;      /* body, 400 */
+  --tdt-text-control: 14px;  --tdt-lh-control: 20px;   /* controls, 500 */
+  --tdt-text-meta: 12px;     --tdt-lh-meta: 16px;      /* metadata, 400-500: the smallest size allowed */
+
+  /* interface colours: colour by meaning */
+  --tdt-canvas: #f7f8fa;        /* page and workspace background */
+  --tdt-panel: #ffffff;         /* cards, inspectors, menus, inputs: opaque reading surfaces */
+  --tdt-subtle: #f0f2f5;        /* secondary groups, quiet containers */
+  --tdt-ink: #202630;           /* headings, labels, important values */
+  --tdt-muted: #5f6875;         /* supporting information (5.6:1 on white) */
+  --tdt-accent: #2563eb;        /* blue = interaction and selection, nothing else */
+  --tdt-accent-hover: #1d4ed8;
+  --tdt-selected: #eaf1ff;      /* selected rows, options, tabs */
+  --tdt-line: #d9dee7;          /* decorative dividers */
+  --tdt-boundary: #778294;      /* boundary of an input or control (3:1+) */
+  --tdt-ai: #0e7490;  --tdt-ai-surface: #ecfafd;  --tdt-ai-line: #9bdcea;
+
+  /* workflow phases: accent for artwork, surface for bounded highlights, ink for small coloured text */
+  --tdt-site: #00a9d6;      --tdt-site-surface: #e7f7fc;      --tdt-site-ink: #006b85;
+  --tdt-form: #ff6b4a;      --tdt-form-surface: #fff0eb;      --tdt-form-ink: #a93920;
+  --tdt-program: #f4c430;   --tdt-program-surface: #fff8dd;   --tdt-program-ink: #785a00;
+  --tdt-schematic: #8b5cf6; --tdt-schematic-surface: #f3eeff; --tdt-schematic-ink: #5b21b6;
+  --tdt-present: #e145c2;   --tdt-present-surface: #fdecf8;   --tdt-present-ink: #9b227c;
+
+  /* status: always a symbol and a short word, never colour alone */
+  --tdt-success: #147d50;   --tdt-success-surface: #e7f4ed;
+  --tdt-warning: #946200;   --tdt-warning-surface: #fdf4dd;
+  --tdt-error: #c9363e;     --tdt-error-surface: #fdecec;
+  --tdt-pending: #5f6875;   --tdt-pending-surface: #f0f2f5;
+
+  /* corners: 8 controls, 12 panels and tiles, 16 floating dialogs */
+  --tdt-radius-control: 8px;
+  --tdt-radius-panel: 12px;
+  --tdt-radius-float: 16px;
+
+  /* shadows only for what floats */
+  --tdt-shadow-tile: 0 1px 2px rgb(32 38 48 / 0.12), 0 4px 10px -4px rgb(32 38 48 / 0.2);
+  --tdt-shadow-float: 0 2px 6px rgb(32 38 48 / 0.08), 0 16px 36px -14px rgb(32 38 48 / 0.3);
+
+  --tdt-ease: cubic-bezier(0.2, 0, 0, 1);
+  --tdt-familybar-h: 40px;
+}
+
+/* ---- opt-in base: add class="tdt" to <html> or <body> ---- */
+.tdt, .tdt body { font-family: var(--tdt-font); color: var(--tdt-ink); background: var(--tdt-canvas); }
+.tdt { font-size: var(--tdt-text-body); line-height: var(--tdt-lh-body); -webkit-font-smoothing: antialiased; }
+.tdt button, .tdt input, .tdt select, .tdt textarea { font-family: inherit; }
+.tdt td, .tdt th, .tdt input[type="number"], .tdt [data-num] { font-variant-numeric: tabular-nums; }
+.tdt :focus-visible { outline: 2px solid var(--tdt-accent); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { .tdt *, .tdt *::before, .tdt *::after { transition: none !important; animation: none !important; } }
+
+/* ---- components the tools can use by class ---- */
+.tdt-panel { background: var(--tdt-panel); border: 1px solid var(--tdt-line); border-radius: var(--tdt-radius-panel); }
+.tdt-float { background: var(--tdt-panel); border: 1px solid var(--tdt-line); border-radius: var(--tdt-radius-float); box-shadow: var(--tdt-shadow-float); }
+
+.tdt-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 36px; padding: 8px 12px;
+  font: 500 var(--tdt-text-control)/var(--tdt-lh-control) var(--tdt-font); color: var(--tdt-ink); background: var(--tdt-panel);
+  border: 1px solid var(--tdt-line); border-radius: var(--tdt-radius-control); cursor: pointer;
+  transition: background 140ms var(--tdt-ease), border-color 140ms var(--tdt-ease), color 140ms var(--tdt-ease); }
+.tdt-btn:hover { border-color: var(--tdt-boundary); background: var(--tdt-subtle); }
+.tdt-btn:disabled { color: var(--tdt-muted); background: var(--tdt-subtle); cursor: not-allowed; }
+/* one primary action per context: solid blue, white text */
+.tdt-btn--primary { color: #fff; background: var(--tdt-accent); border-color: var(--tdt-accent); }
+.tdt-btn--primary:hover { background: var(--tdt-accent-hover); border-color: var(--tdt-accent-hover); }
+/* selected (tabs, toggles, chosen options): pale fill, blue text, blue keyline */
+.tdt-btn[aria-selected="true"], .tdt-btn[aria-pressed="true"], .tdt-btn[aria-checked="true"], .tdt-btn.is-selected {
+  color: var(--tdt-accent-hover); background: var(--tdt-selected); border-color: var(--tdt-accent); }
+
+.tdt-input { min-height: 36px; padding: 6px 10px; font: 400 var(--tdt-text-control)/var(--tdt-lh-control) var(--tdt-font);
+  color: var(--tdt-ink); background: var(--tdt-panel); border: 1px solid var(--tdt-boundary); border-radius: var(--tdt-radius-control); }
+
+.tdt-h-page { font: 600 var(--tdt-text-page)/var(--tdt-lh-page) var(--tdt-font); color: var(--tdt-ink); margin: 0; }
+.tdt-h-section { font: 600 var(--tdt-text-section)/var(--tdt-lh-section) var(--tdt-font); color: var(--tdt-ink); margin: 0; }
+.tdt-meta { font: 400 var(--tdt-text-meta)/var(--tdt-lh-meta) var(--tdt-font); color: var(--tdt-muted); }
+
+/* status chip: symbol + word */
+.tdt-status { display: inline-flex; align-items: center; gap: 6px; padding: 2px 8px; border-radius: 999px;
+  font: 500 var(--tdt-text-meta)/var(--tdt-lh-meta) var(--tdt-font); }
+.tdt-status--pass { color: var(--tdt-success); background: var(--tdt-success-surface); }
+.tdt-status--check { color: var(--tdt-warning); background: var(--tdt-warning-surface); }
+.tdt-status--fail { color: var(--tdt-error); background: var(--tdt-error-surface); }
+.tdt-status--pending { color: var(--tdt-pending); background: var(--tdt-pending-surface); }
+
+/* ---- family bar: the strip that ties the tools together (built by tdt-family.js) ---- */
+.tdt-familybar { box-sizing: border-box; position: relative; z-index: 50; display: flex; align-items: center; gap: 4px;
+  height: var(--tdt-familybar-h); padding: 0 12px; background: var(--tdt-panel); border-bottom: 1px solid var(--tdt-line);
+  font: 500 13px/20px var(--tdt-font); color: var(--tdt-muted); white-space: nowrap; overflow-x: auto; scrollbar-width: none; }
+.tdt-familybar::-webkit-scrollbar { display: none; }
+.tdt-familybar a { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 10px; border-radius: var(--tdt-radius-control);
+  color: var(--tdt-muted); text-decoration: none; border: 1px solid transparent; transition: background 140ms var(--tdt-ease), color 140ms var(--tdt-ease); }
+.tdt-familybar a:hover { color: var(--tdt-ink); background: var(--tdt-subtle); }
+.tdt-familybar a:focus-visible { outline: 2px solid var(--tdt-accent); outline-offset: 1px; }
+.tdt-familybar a[aria-current="page"] { color: var(--tdt-accent-hover); background: var(--tdt-selected); border-color: var(--tdt-accent); }
+.tdt-familybar .tdt-family-home { color: var(--tdt-ink); font-weight: 600; padding-left: 4px; }
+.tdt-familybar .tdt-family-mark { width: 18px; height: 18px; flex: none; }
+.tdt-familybar .tdt-family-sep { width: 1px; height: 18px; margin: 0 6px; background: var(--tdt-line); flex: none; }
+.tdt-familybar .tdt-family-dot { width: 8px; height: 8px; border-radius: 50%; flex: none; }
+.tdt-familybar .tdt-family-note { margin-left: auto; padding-left: 16px; font-weight: 400; font-size: 12px; }
+@media (max-width: 900px) { .tdt-familybar .tdt-family-note { display: none; } }
+@media print { .tdt-familybar { display: none; } }

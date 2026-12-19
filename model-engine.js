@@ -64,7 +64,7 @@ const cross = (a, b, c) => (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0]
 const point3 = (p, z) => [p[0], p[1], z];
 
 export const PRESETS = {
-  vertical: { ...copy(DEFAULT_STATE), name: 'Vertical', shape: 'rounded_rectangle', width: 46, depth: 38,
+  vertical: { ...copy(DEFAULT_STATE), name: 'Straight tower', shape: 'rounded_rectangle', width: 46, depth: 38,
     profile: [{ t: 0, scaleX: 1, scaleY: 1, twist: 0 }, { t: 0.35, scaleX: 1, scaleY: 1, twist: 0 }, { t: 0.7, scaleX: 1, scaleY: 1, twist: 0 }, { t: 1, scaleX: 1, scaleY: 1, twist: 0 }] },
   mountain: copy(DEFAULT_STATE),
   twisted: { ...copy(DEFAULT_STATE), name: 'Twisted', shape: 'rounded_rectangle', width: 48, depth: 38, structure: 'diagrid',

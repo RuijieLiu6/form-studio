@@ -109,10 +109,10 @@ export function createScene(container, {onSelectFloor, onHandleChange} = {}) {
   container.appendChild(handleLeaders);
   const contextStatus = document.createElement('span');
   contextStatus.className = 'scene-context-status';
-  contextStatus.style.cssText = 'position:absolute;left:18px;bottom:16px;font:11px/1.3 var(--font-body,Arial,sans-serif);color:#586d70;pointer-events:none;max-width:calc(100% - 36px);';
+  contextStatus.style.cssText = 'position:absolute;left:18px;bottom:16px;font:12px/1.3 var(--font-body,Arial,sans-serif);color:#586d70;pointer-events:none;max-width:calc(100% - 36px);';
   contextStatus.textContent = 'Loading supplied site context…'; container.appendChild(contextStatus);
   const detailScale = document.createElement('div'); detailScale.className = 'scene-detail-scale';
-  detailScale.style.cssText = 'position:absolute;left:18px;bottom:40px;display:none;pointer-events:none;color:#304c45;font:11px/1.2 var(--font-body,Arial,sans-serif);';
+  detailScale.style.cssText = 'position:absolute;left:18px;bottom:40px;display:none;pointer-events:none;color:#304c45;font:12px/1.2 var(--font-body,Arial,sans-serif);';
   detailScale.innerHTML = '<div class="scene-scale-line" style="height:6px;border:1px solid #304c45;border-bottom:0"></div><span style="display:block;margin-top:3px">10 m</span>'; container.appendChild(detailScale);
 
   function clear(group) {
@@ -478,7 +478,7 @@ export function createScene(container, {onSelectFloor, onHandleChange} = {}) {
     const element = document.createElement('button'); element.type = 'button'; element.className = `scene-handle-label scene-handle-${type}`;
     element.textContent = label; element.setAttribute('aria-label', `${label}. Drag to change; arrow keys adjust.`);
     element.title = `Drag ${label.toLowerCase()}, or use arrow keys`;
-    element.style.cssText = `position:absolute;z-index:3;transform:translate(-50%,-50%);min-width:43px;box-sizing:border-box;padding:5px 7px;border:1px solid ${color};background:#fffdf8;color:#243a38;border-radius:4px;font:600 10px/1.2 var(--font-body,Arial,sans-serif);cursor:grab;white-space:nowrap;touch-action:none;`;
+    element.style.cssText = `position:absolute;z-index:3;transform:translate(-50%,-50%);min-width:43px;box-sizing:border-box;padding:5px 7px;border:1px solid ${color};background:#ffffff;color:#202630;border-radius:8px;font:600 12px/1.2 var(--font-body,Arial,sans-serif);cursor:grab;white-space:nowrap;touch-action:none;`;
     element.addEventListener('pointerdown', event => startDrag(event, sphere));
     element.addEventListener('keydown', event => {
       if (!['ArrowUp', 'ArrowRight', 'ArrowDown', 'ArrowLeft'].includes(event.key)) return;
