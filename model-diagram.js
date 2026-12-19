@@ -69,9 +69,13 @@ function siteData(model, state) {
   return { site, floors, decks, roofs, cones, boundaryKnown };
 }
 function marker(id, colour) { return `<marker id="${id}" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0,0L7,3.5L0,7" fill="none" stroke="${colour}" stroke-width="1.2"/></marker>`; }
+// An inline SVG's <style> applies to the whole page, and this drawing's class names (.panel, .heading, .small, .muted ...)
+// also exist in the page: with the drawing open, the page's own panels took its stroke and the profile labels turned pale.
+// Every rule is therefore scoped to the drawing itself; the downloaded SVG carries the same class on its root.
+const scoped = css => css.replace(/([^{}]+)\{/g, (match, selectors) => selectors.split(',').map(selector => `.fs-drawing ${selector.trim()}`).join(',') + '{');
 function frame(title, summary, body, width, height, mode, state, metadata = {}) {
   const titleId = `model-diagram-${mode}-title`, descId = `model-diagram-${mode}-description`;
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" role="img" aria-labelledby="${titleId} ${descId}"><title id="${titleId}">${escape(title)}</title><desc id="${descId}">${escape(summary.replace(/[.!?]$/, ''))}. ${escape(SCOPE)}.</desc><metadata>${escape(JSON.stringify({ drawing: title, design: state.name || 'Untitled design', units: 'metres', scope: 'Concept geometry only', ...metadata }))}</metadata><style>text{font-family:'Inter Variable',Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-size:14px;fill:${COLOUR.ink};font-variant-numeric:tabular-nums}.heading{font-size:17px;font-weight:600}.muted{fill:${COLOUR.muted}}.small{font-size:14px}.line{fill:none;stroke:${COLOUR.rule};stroke-width:1}.outline{fill:${COLOUR.coral};fill-opacity:.1;stroke:${COLOUR.coral};stroke-width:1.4}.core{fill:${COLOUR.blue};fill-opacity:.25;stroke:${COLOUR.blue};stroke-width:1}.slab{fill:none;stroke:${COLOUR.coral};stroke-opacity:.38;stroke-width:.7}.deck{fill:${COLOUR.green};fill-opacity:.3;stroke:${COLOUR.green};stroke-width:1.6}.support{fill:none;stroke:${COLOUR.blue};stroke-width:1.3}.site{fill:none;stroke:${COLOUR.blue};stroke-width:1.8}.study-extent{fill:none;stroke:${COLOUR.muted};stroke-width:1;stroke-dasharray:6 5}.cone{fill:${COLOUR.focus};fill-opacity:.08;stroke:${COLOUR.focus};stroke-width:1;stroke-dasharray:5 4}.floor{fill:${COLOUR.coral};fill-opacity:.025;stroke:${COLOUR.coral};stroke-opacity:.3;stroke-width:.7}</style><defs>${marker(`arrow-${mode}`, COLOUR.blue)}</defs><rect width="${width}" height="${height}" fill="${COLOUR.paper}"/>${body}</svg>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" class="fs-drawing" viewBox="0 0 ${width} ${height}" role="img" aria-labelledby="${titleId} ${descId}"><title id="${titleId}">${escape(title)}</title><desc id="${descId}">${escape(summary.replace(/[.!?]$/, ''))}. ${escape(SCOPE)}.</desc><metadata>${escape(JSON.stringify({ drawing: title, design: state.name || 'Untitled design', units: 'metres', scope: 'Concept geometry only', ...metadata }))}</metadata><style>${scoped(`text{font-family:'Inter Variable',Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-size:14px;fill:${COLOUR.ink};font-variant-numeric:tabular-nums}.heading{font-size:16px;font-weight:600}.muted{fill:${COLOUR.muted}}.small{font-size:14px}.line{fill:none;stroke:${COLOUR.rule};stroke-width:1}.outline{fill:${COLOUR.coral};fill-opacity:.1;stroke:${COLOUR.coral};stroke-width:1.4}.core{fill:${COLOUR.blue};fill-opacity:.25;stroke:${COLOUR.blue};stroke-width:1}.slab{fill:none;stroke:${COLOUR.coral};stroke-opacity:.38;stroke-width:.7}.deck{fill:${COLOUR.green};fill-opacity:.3;stroke:${COLOUR.green};stroke-width:1.6}.support{fill:none;stroke:${COLOUR.blue};stroke-width:1.3}.site{fill:none;stroke:${COLOUR.blue};stroke-width:1.8}.study-extent{fill:none;stroke:${COLOUR.muted};stroke-width:1;stroke-dasharray:6 5}.cone{fill:${COLOUR.focus};fill-opacity:.08;stroke:${COLOUR.focus};stroke-width:1;stroke-dasharray:5 4}.floor{fill:${COLOUR.coral};fill-opacity:.025;stroke:${COLOUR.coral};stroke-opacity:.3;stroke-width:.7}`)}</style><defs>${marker(`arrow-${mode}`, COLOUR.blue)}</defs><rect width="${width}" height="${height}" fill="${COLOUR.paper}"/>${body}</svg>`;
 }
 function scopeBand(y, width, compact) {
   const content = compact ? ['Not calculated: member forces, drift,', 'wind/seismic response, accessibility', 'or full code compliance'] : ['Not calculated: member forces, drift, wind/seismic response, accessibility or full code compliance'];
@@ -164,13 +168,15 @@ function inputDrawing(model, state, box) {
   return body;
 }
 function processDrawing(model, state, compact) {
-  const width = compact ? 390 : 900, height = compact ? 1040 : 380, floorCount = validFloors(model).length, towerCount = towersFor(model).length;
+  // Laid out for Inter: the wide drawing is 920 units so the last heading keeps its margin, and the two captions that are
+  // wider than a 178-unit column take a third line (wide) instead of running into the next column.
+  const width = compact ? 390 : 920, height = compact ? 1040 : 397, floorCount = validFloors(model).length, towerCount = towersFor(model).length;
   const title = 'How this model is built';
   const summary = `${floorCount} occupied floor plates across ${towerCount} tower${towerCount === 1 ? '' : 's'} are generated from the plan, profiles and site, then shared with the geometry screens, 3D view and exports.`;
   const sharedCount = list(model.social?.connectors).length, terraceCount = list(model.landscape?.decks).length;
   const blocks = [
-    { title: 'Plan + profile + site', details: [`${label(state.shape || 'Plan')} · ${format(state.height)} m`, 'Direct editing inputs'], draw: box => inputDrawing(model, state, box) },
-    { title: 'Floors + cores', details: [`${floorCount} plates · ${towerCount} core${towerCount === 1 ? '' : 's'}`, `${format(model.summary?.gfa)} m² occupied GFA`], draw: box => elevation(model, state, box, { details: false }) },
+    { title: 'Plan + profile + site', details: [`${label(state.shape || 'Plan')} · ${format(state.height)} m`, 'Direct editing inputs'], wide: [label(state.shape || 'Plan'), `${format(state.height)} m`, 'Direct editing inputs'], draw: box => inputDrawing(model, state, box) },
+    { title: 'Floors + cores', details: [`${floorCount} plates · ${towerCount} core${towerCount === 1 ? '' : 's'}`, `${format(model.summary?.gfa)} m² occupied GFA`], wide: [`${floorCount} plates · ${towerCount} core${towerCount === 1 ? '' : 's'}`, `${format(model.summary?.gfa)} m²`, 'occupied GFA'], draw: box => elevation(model, state, box, { details: false }) },
     { title: 'Decks + supports', details: [`${sharedCount} shared · ${terraceCount} terrace${terraceCount === 1 ? '' : 's'}`, `${supportMembers(model).length} support members`], draw: box => elevation(model, state, box, { details: false, showLandscape: true }) },
     { title: 'Geometry screens', details: ['Area · core fit · site fit', 'Plan overlaps only'], draw: box => plan(model, state, box) },
     { title: 'Same model → output', details: ['3D view · native Rhino', 'Editable design JSON'], draw: box => elevation(model, state, box, { details: false, showLandscape: true }) }
@@ -182,10 +188,10 @@ function processDrawing(model, state, compact) {
     const drawBox = compact ? { x, y: y + 8, width: 108, height: 127 } : { x, y: y + 35, width: 148, height: 112 };
     body += text(compact ? x + 127 : x, compact ? y + 30 : y + 16, b.title, { class: 'heading' });
     body += b.draw(drawBox);
-    body += lines(compact ? x + 127 : x, compact ? y + 65 : y + 178, compact ? b.details.flatMap(detail => wrap(detail, 220)) : b.details, {}, 20);
+    body += lines(compact ? x + 127 : x, compact ? y + 65 : y + 178, compact ? b.details.flatMap(detail => wrap(detail, 220)) : b.wide || b.details, {}, 20);
     if (i < blocks.length - 1) body += compact ? `<path d="M74,${y + 145}v16" class="support" marker-end="url(#arrow-process)"/>` : `<path d="M${x + 152},${y + 93}h18" class="support" marker-end="url(#arrow-process)"/>`;
   }
-  body += scopeBand(compact ? 947 : 313, width, compact);
+  body += scopeBand(compact ? 947 : 330, width, compact);
   return { title, summary, notes: ['GFA counts occupied floors; shared sky-deck area is reported separately.', SCOPE], svg: frame(title, summary, body, width, height, 'process', state, { floorCount, towerCount, sharedDeckCount: sharedCount, terraceCount }) };
 }
 function socialDrawing(model, state, compact) {

@@ -380,6 +380,10 @@ async function references(){
   try{const data=await fetch('data/references.json').then(r=>r.json());const c=$('references');c.replaceChildren();for(const source of data.sources){const div=document.createElement('div');const a=document.createElement('a');a.href=source.url;a.target='_blank';a.rel='noopener';a.textContent=source.title;const p=document.createElement('p');p.textContent=Array.isArray(source.verifiedFacts)?source.verifiedFacts.join(' '):String(source.verifiedFacts||source.modellingUse||'');const limits=document.createElement('p');limits.textContent=Array.isArray(source.limitations)?source.limitations.join(' '):String(source.limitations||'');div.append(a,p,limits);c.append(div);}const p=document.createElement('p');p.textContent='The planted outer spiral and diagonal frame are our design interpretations. The cited references do not establish their structural capacity or accessibility.';c.append(p);}catch{$('references').textContent='Reference register unavailable. The model remains preliminary.';}
 }
 buildShapeButtons();bind();renderSaved();
+// The labels of the two profile drawings hold 12 px on screen: when a drawing is narrower than its 138-unit frame, --fit-k
+// carries the factor that brings its text back (".profile-text" in style.css reads it). 19 Dec 2026.
+if('ResizeObserver' in window)for(const id of ['size-profile','twist-profile']){const svg=$(id);if(!svg)continue;
+  new ResizeObserver(()=>{const r=svg.getBoundingClientRect(),vb=svg.viewBox.baseVal;if(r.width&&r.height&&vb&&vb.width&&vb.height)svg.style.setProperty('--fit-k',Math.max(1,1/Math.min(r.width/vb.width,r.height/vb.height)).toFixed(3));}).observe(svg);}
 try{
   viewer=createScene($('scene'),{onSelectFloor:selectFloor,onHandleChange:({type,value})=>{beginGesture();clearTimeout(gestureTimer);gestureTimer=setTimeout(endGesture,300);mutate(s=>{if(type==='height')s.height=value;else{const p=s.profile.at(-1);if(type==='topScaleX')p.scaleX=value;if(type==='topScaleY')p.scaleY=value;if(type==='topTwist')p.twist=value;}},{record:false});}});
   $('scene').querySelector('.loading-model')?.remove();
